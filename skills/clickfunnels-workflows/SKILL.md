@@ -41,9 +41,9 @@ with conditional / A-B branching, plus **runs** (a contact's pass through the wo
 
 ## Authentication
 
-OAuth2 password grant using an OAuth application's credentials - the same access
-token used across the V2 API. See the
-[Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for details.
+An API key (an OAuth application's access token) sent as a Bearer token - the same
+access token used across the V2 API. See the
+[Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for how to make one.
 The token must grant the workspace and the workflow access required by the operation.
 Category-scoped tokens need `workflows:read` for reads or `workflows:write` for enrollment
 and other writes. Reading a run's compact contact does not require a separate contacts grant.

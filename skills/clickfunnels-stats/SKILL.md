@@ -102,7 +102,7 @@ This skill is **read-only**. If the analysis suggests a fix, hand off to the [Fu
 
 ## Authentication
 
-OAuth2 password grant. See the [Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for the full flow - the same access token works here. No additional feature gates required for read access.
+An API key (an OAuth application's access token) sent as a Bearer token. See the [Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for how to make one - the same access token works here. No additional feature gates required for read access.
 
 Performance stats need read access to the funnel or page. Record stats follows the
 resource being analyzed: `contact` needs Contacts read access, `order` needs Store read
@@ -590,7 +590,7 @@ slack_post(format_digest(findings))
 
 ### Notes for the agent author
 
-- **Cache the auth token.** It is long-lived; refresh once per run, not per call.
+- **Reuse the API key.** There is no token request to make, per run or per call.
 - **One funnel <-> one HTTP call.** Always pass `expand[]=steps` so you can score steps without a second roundtrip.
 - **Money is a string.** Cast with `float()` before comparing thresholds.
 - **`optin_rate` and `sales_rate` are 0..1 floats**, not percentages. Multiply by 100 only when rendering.

@@ -63,8 +63,9 @@ Two facts shape how you script content creation:
 
 ## Authentication
 
-OAuth2 password grant using an OAuth application's credentials. The same
-access token is used across the CF2 public API surfaces.
+An API key (an OAuth application's access token) sent as a Bearer token. See the
+[Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for
+how to make one. The same access token is used across the CF2 public API surfaces.
 
 Course, section, and lesson **writes** (create/update) are available to any OAuth token
 authorized for the workspace. **Reads** are likewise available wherever the token has

@@ -48,6 +48,13 @@ below - or by hand in the funnel builder; both land in the same place.
 - **Attach the product(s) you're selling** to the step: `PATCH
   /api/v2/pages/:page_id` with `show_page_step.product_ids`, or in the funnel
   builder click the step's products area, then **Add product**.
+- **Sell only what the page's step offers.** Take variant and price ids
+  from `CfSdk.products()`. A price that is not one of the step's prices -
+  another product's, or one the step's own price list leaves out - is not
+  something this page sells. ClickFunnels is switching on, workspace by
+  workspace, a check that refuses such a price with `product_not_found`,
+  both when the page asks for the total and when the buyer pays (nothing is
+  charged). Do not build on the check being off.
 - **Set each variant's `product_type` to match the real-world goods** -
   `physical` makes checkout collect a shipping address (and shipping
   options); `digital` skips both. An UNSET product_type behaves like
@@ -70,6 +77,14 @@ below - or by hand in the funnel builder; both land in the same place.
 While the funnel is not live, payments run in **test mode**: use the
 gateway's test cards, and the SDK shows a debug overlay badge on the page
 (see "Testing and troubleshooting").
+
+**Going live.** Set the funnel's `live_mode` to `true` (the funnel's settings
+in ClickFunnels, or `PATCH /api/v2/funnels/:id`). The page follows on its next
+load: the badge is gone and the card fields are the live ones. Switching back
+to test mode takes longer to reach the page - up to about a minute, and up to
+two minutes more in a browser that loaded the page in the last two minutes -
+because the live configuration is cached. To see what a visitor gets right now, load the
+page and look for the badge.
 
 ### Attach products over the API
 
@@ -247,6 +262,23 @@ that line after the catalog loads:
   })
 </script>
 ```
+
+**On a single-page site** (routes change without a page load) `DOMContentLoaded`
+fires once, on the route the visitor landed on, so run the same lines when the
+checkout route is shown instead: after the route has set its own
+`cf-page-token`, in the code that draws the form.
+
+- `CfSdk.products()` and every `CfSdk.checkout.*` call answer for the page the
+  document names when they are called. A call made right after a route change
+  waits until ClickFunnels has answered for the new page, so it does not
+  return the catalog of the route the visitor left.
+- The cart belongs to one page. It is emptied when the visitor moves to
+  another page, so ask for the products and select the line again every time
+  the checkout route is shown. Do not keep the catalog, or assume the cart,
+  from an earlier route.
+- A call belongs to the page it was made on. If the visitor has moved on to
+  another page before the call could run, it does nothing: `CfSdk.products()`
+  resolves with empty arrays and a cart call resolves with an empty state.
 
 Stop here unless the page needs a product picker, quantities, order bumps,
 custom totals, coupons, or shipping-option selection. The SDK owns payment
@@ -996,9 +1028,17 @@ the control you are testing. Beyond that:
 - **`403 url_mismatch` on init**: the browsed URL must match the registered
   page URL exactly, path included - `/oto` and `/oto.html` are different
   pages. Fix either the registered URL or the link.
-- **A fix doesn't seem to take**: init responses (including errors) are
-  browser-cached for ~2 minutes. Hard-refresh after changing the
-  registration.
+- **A fix doesn't seem to take**: while the funnel is live, init responses
+  are browser-cached for ~2 minutes; error responses are cached in test mode
+  too. Hard-refresh after changing the registration, and allow up to about a
+  minute for the CDN copy to be replaced.
+- **`product_not_found` ("One or more selected products are unavailable")**:
+  the cart holds an id ClickFunnels does not know, or a price that this
+  page's step does not offer. Use the ids `CfSdk.products()` returns. A
+  product has to be attached to the step, and the step has its own list of
+  that product's prices: it is filled with the product's visible prices when
+  the product is attached and edited in the funnel builder, so a price added
+  to the product later is not on it by itself.
 - **`products(): no checkout configuration for this page`**: init failed
   (see the overlay), no products are attached to this page's step, the
   funnel has no payment gateway, or checkout isn't enabled for the

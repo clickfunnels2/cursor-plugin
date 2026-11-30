@@ -177,8 +177,9 @@ Use a form when the page has one. Use `CfSdk.contact.submit()` when your own
 code owns the sign-up: a React form, an in-app flow, or a call that runs after
 the visitor does something. It sends the contact through the same checks as the
 form and answers with JSON. It never navigates the page. A call made while the
-page is still loading waits for the SDK's first check of the page and for the
-visit to start, so the opt-in is recorded against the visit.
+page is still loading, or just after your app has changed route, waits for the
+SDK's check of the page that is showing and for the visit to start, so the
+opt-in is recorded against the visit.
 
 Send the contact when the visitor signs up, not as the page loads. In the first
 seconds of a visit, its landing page and campaign tags are not saved yet. An

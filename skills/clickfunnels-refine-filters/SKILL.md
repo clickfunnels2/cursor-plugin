@@ -69,25 +69,30 @@ guide before editing a shared audience.
 
 ## Authentication
 
-OAuth2 password grant using an OAuth application's credentials.
+Use an API key: an access token made for an OAuth application, sent as a Bearer
+token.
+
+A team admin makes the key once. Under Account > Team > Platform Applications
+(`/account/teams/{team_id}/platform/applications`), open an application or create
+one, then create an access token for it
+(`/account/platform/applications/{id}/access_tokens/new`). The form can limit the
+key to categories and to workspaces.
+
+```
+Authorization: Bearer <access_token>
+```
 
 All endpoints require an authorized token. Category-scoped tokens need Contacts
 read access for reads and one-time generation; writes, including generation with
 `save: true`, need Contacts write access.
 
-```
-POST /oauth/token
-Content-Type: application/x-www-form-urlencoded
+Keep the key secret and reuse it: there is no token request to make. It can be
+revoked from the application's page.
 
-grant_type=password
-client_id=<app_uid>
-client_secret=<app_secret>
-username=<app_uid>
-password=<app_secret>
-scope=read write delete
-```
-
-Store the `access_token` from the response. It is long-lived.
+Do not use the OAuth password grant (`POST /oauth/token` with
+`grant_type=password` and the application's client id and secret) in a new
+integration. A new application is refused it with `unauthorized_client`. An
+existing integration that uses it should move to an API key.
 
 ## Endpoints
 

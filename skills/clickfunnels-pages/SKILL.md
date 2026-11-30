@@ -39,21 +39,26 @@ checkout-products attachment shape.
 
 ## Authentication
 
-OAuth2 password grant using OAuth application credentials.
+Use an API key: an access token made for an OAuth application, sent as a Bearer
+token.
+
+A team admin makes the key once. Under Account > Team > Platform Applications
+(`/account/teams/{team_id}/platform/applications`), open an application or create
+one, then create an access token for it
+(`/account/platform/applications/{id}/access_tokens/new`). The form can limit the
+key to categories and to workspaces.
 
 ```
-POST /oauth/token
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=password
-client_id=<app_uid>
-client_secret=<app_secret>
-username=<app_uid>
-password=<app_secret>
-scope=read write delete
+Authorization: Bearer <access_token>
 ```
 
-Store the `access_token` from the response. It is long-lived.
+Keep the key secret and reuse it: there is no token request to make. It can be
+revoked from the application's page.
+
+Do not use the OAuth password grant (`POST /oauth/token` with
+`grant_type=password` and the application's client id and secret) in a new
+integration. A new application is refused it with `unauthorized_client`. An
+existing integration that uses it should move to an API key.
 
 ## Saving live page content
 
@@ -186,6 +191,135 @@ supports is dropped from the string with no error and no placeholder, so what
 you get back can be an incomplete picture of the real page. Never treat a
 round-tripped read as a safe basis for a rewrite: see
 [STOP: get approval before overwriting an existing page](https://accounts.myclickfunnels.com/.well-known/page-markup/skill.md#stop-get-approval-before-overwriting-an-existing-page).
+
+Add `markup_placeholders=true` to the read and each element PML cannot express
+comes back as `<unsupported id="..." type="..."/>` in its place. Send the
+placeholders back unchanged and a `markup` write keeps those elements exactly
+as stored; leave one out and that element is deleted. The elements PML does
+write are still rebuilt from your markup, so their settings PML cannot express
+are still lost, and the approval rule above still applies. See
+[`<unsupported>`](https://accounts.myclickfunnels.com/.well-known/page-markup/skill.md#unsupported-placeholder-for-an-element-pml-cannot-express).
+
+```
+GET /api/v2/pages/:page_id?expand[]=markup&markup_placeholders=true
+Authorization: Bearer <access_token>
+```
+
+## Change one element
+
+To fix alt text, a link, a button's label or a heading on an existing page,
+change that one element instead of rewriting the page's `markup`. No other
+element is touched (the write is refused if one would change), so content PML
+cannot express is safe, and no approval for a whole-page rewrite is needed.
+
+```
+PATCH /api/v2/pages/:page_id/elements/:element_id
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{"element": {"alt": "Two kangaroos making a green smoothie"}}
+```
+
+Response: **200 OK**
+```json
+{
+  "id": "6Z-mGxya-50",
+  "type": "Image/V2",
+  "dom_class": "id-6Z-mGxya-50",
+  "html_id": "hero-photo",
+  "parent_id": "6Z-mGxya-47",
+  "editable_attributes": {"alt": "Two kangaroos making a green smoothie", "width": "320px", "height": null, "lazy_loading": true},
+  "page_id": 63,
+  "page_updated_at": "2026-11-19T19:46:35.234Z"
+}
+```
+
+- `:element_id` is the element's `id` from the element list below, its own
+  HTML id (the `id` attribute in the markup) when only one element has it, or
+  the `id-...` class the published page puts on it (`dom_class`).
+- What each element type takes:
+
+| Element type | Settings |
+|---|---|
+| `Image/V2`, `Image/V1` | `alt`, `width`, `height`, `lazy_loading` |
+| `Button/V1` | `href`, `target`, `aria_label` |
+| `Link/V1` | `href`, `target`, `aria_label` |
+| `Headline/V1` | `level` (`h1`-`h6`), `text` |
+| `Icon/V1` | `aria_label` |
+
+- Send only the settings you change. A setting the element does not take is
+  ignored; a request with none it takes, or a value it cannot hold, is a 422
+  and nothing is saved.
+- `alt` can't contain `{{` or `{%`; quotes are fine.
+- `href` must start with `/`, `#`, `?`, `http:`, `https:`, `mailto:`, `tel:`
+  or `sms:`. `href` and `aria_label` can't contain `"`, `<`, `>`, `{{` or
+  `{%`. On a button that showed or hid elements, or submitted a form, it
+  makes it a plain link (that action is cleared).
+- `text` replaces a headline's text and its inline formatting with plain text.
+  It is shown as typed, liquid included, and can't contain `{% endraw %}`.
+- The change goes to the live page, which is also what the editor opens.
+  There is no `if_unmodified_since` check: an editor save that finishes after
+  you read the page, or while this call runs, can be overwritten by it, and
+  someone with the page open in the editor undoes it when they next save.
+- A `markup` write gives every element it builds a new id (an element kept
+  through an `<unsupported>` placeholder keeps its own), so read ids again
+  after one.
+
+### Change several elements at once
+
+```
+PATCH /api/v2/pages/:page_id/elements
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "if_unmodified_since": "2026-11-17T19:46:35.234Z",
+  "operations": [
+    {"element_id": "6Z-mGxya-50", "set": {"alt": "Two kangaroos making a green smoothie"}},
+    {"element_id": "cta", "set": {"href": "/contact"}}
+  ]
+}
+```
+
+- All operations are applied, or none. One invalid operation saves nothing and
+  the error names it (`operations[1]: ...`). As for one element, a setting an
+  element does not take is ignored; an operation with none it takes is invalid.
+- `if_unmodified_since` is required: the page's `updated_at` exactly as you read
+  it. If the page was saved in the editor or written through the API after
+  that (with the exceptions below), the call returns **409** and saves nothing. Read the page again,
+  check your changes still apply, and resend with the new `updated_at`. Never
+  resend the same batch with a later time just to get past a 409: that would
+  overwrite the person's work.
+- The response holds `page_updated_at`; use it as the next batch's
+  `if_unmodified_since`.
+- The guard catches every editor save that finished before your call. An
+  editor save landing during the call itself (well under a second) can still
+  be overwritten.
+- It does not protect the other way. Someone who already has the page open in
+  the editor writes back the whole page they loaded when they next save, which
+  undoes your batch. Tell the person before changing a page they may have open.
+- Only editor saves and API writes move `updated_at`, and not every API write:
+  a page update that changes only head code, footer code or custom CSS does
+  not. Nor does a change made by the editor's AI chat (an AI edit or a version
+  revert). The 409 does not catch these.
+
+### Find the element
+
+```
+GET /api/v2/pages/:page_id/elements?type=image
+Authorization: Bearer <access_token>
+```
+
+Returns every element of the page in document order (content, then popup)
+with the same fields as the update response. `parent_id` is the `id` of the
+nearest listed element it sits in, and null for a top-level section (of the
+page or of its popup), so a non-null `parent_id` always names another element
+of the unfiltered list. Elements the
+API cannot change (sections, columns, blocks only the editor makes) are listed
+with empty `editable_attributes`; parts of an element (its text, list items)
+are not listed. `type` is `image`, `button`, `link`, `headline`, `icon` or an
+exact editor type (`Paragraph/V1`). Page with `per_page` and `after` (the last
+`id` you got), or follow the `Link` header.
 
 ## Add a tracking pixel or custom code
 

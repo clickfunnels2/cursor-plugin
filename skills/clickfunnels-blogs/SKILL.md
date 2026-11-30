@@ -46,9 +46,9 @@ If you need a new blog container in a workspace, do it through the admin UI
 
 ## Authentication
 
-OAuth2 password grant using OAuth application credentials. See
+An API key (an OAuth application's access token) sent as a Bearer token. See
 [Pages Skill -> Authentication](https://accounts.myclickfunnels.com/.well-known/pages/skill.md#authentication) for
-the full handshake - the same access token works for the blogs surface.
+how to make one - the same access token works for the blogs surface.
 
 ## Discovering your blog
 

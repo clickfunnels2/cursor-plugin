@@ -45,9 +45,9 @@ links and their click statistics.
 
 ## Authentication
 
-OAuth2 password grant using an OAuth application's credentials. See the
+An API key (an OAuth application's access token) sent as a Bearer token. See the
 [Refine Filters Skill](https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md#authentication) for
-details - the same access token is used here.
+how to make one - the same access token is used here.
 
 The token must be authorized for the workspace. Category-restricted tokens need
 `funnels:read` for reads (including `/structure` and clone-action polling) and

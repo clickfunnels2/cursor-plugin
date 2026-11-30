@@ -68,6 +68,16 @@ Put together, a read-modify-write cycle on a page a person built in the editor
 silently destroys whatever PML could not express, in the live page and in the
 editor, and the API cannot put it back.
 
+**Placeholders keep editor-only elements.** Read with
+`expand[]=markup&markup_placeholders=true` and every element PML cannot express
+comes back as `<unsupported id="..." type="..."/>` where it sits, instead of
+being left out (see [`<unsupported>`](#unsupported-placeholder-for-an-element-pml-cannot-express)).
+Send those placeholders back unchanged and the write keeps each of those
+elements exactly as stored. This ends the loss of whole elements, not the loss
+of settings: an element PML does write (a headline, an image, a button) is
+still rebuilt from your markup, so any of its settings PML cannot express are
+lost. The approval rule below still applies to placeholder reads.
+
 **The rule:** if the page or post could have been created or edited in the
 ClickFunnels editor, STOP and ask the person for explicit approval before you
 send `markup`. Tell them plainly that you are replacing the whole page and that
@@ -82,7 +92,12 @@ You do not need to ask when:
 
 If you cannot tell how a page was authored, assume the editor built it and ask.
 When you have an additive route, prefer it: create a new page and position it,
-rather than rewriting a page that is already live and converting. If approval is
+rather than rewriting a page that is already live and converting. To change an
+image's alt text, a link, a button's label or a heading, change that one
+element with `PATCH /api/v2/pages/:page_id/elements/:element_id`, or several
+with `PATCH /api/v2/pages/:page_id/elements` (see
+[Change one element](https://accounts.myclickfunnels.com/.well-known/pages/skill.md#change-one-element) in the
+Pages Skill): nothing else on the page is rebuilt. If approval is
 refused, the edit belongs in the editor, not in this API.
 
 ## DSL Quick Rules
@@ -1009,6 +1024,72 @@ These are the DSL parser errors returned at validate time. HTTP-level errors
 
   Reference a saved/universal section by ID.
   <saved-section ref="SECTION_ID"/>
+
+### <unsupported> (placeholder for an element PML cannot express)
+
+Only appears in a page read made with `expand[]=markup&markup_placeholders=true`
+(the Pages API; blog posts do not offer it yet).
+It stands for one stored element, with everything inside it, that PML cannot
+express where it sits: an element only the page editor makes (blog post and
+course blocks, breadcrumbs, the editor's older image, ...), a container PML
+cannot place there (a flex directly in a section), an element carrying a
+setting a markup write rejects (a row with a top margin, a column with
+padding), or an accordion whose items hold anything other than their title and
+text (a write builds an `<item>`'s title and its paragraphs, nothing else, so
+the whole accordion is kept instead), or a navigation holding an item PML does
+not write (only links, submenus, blog submenus and images are written, and
+inside a submenu only links and submenus; the whole navigation is kept
+instead).
+
+A read only writes placeholders where a write builds them: at the top level,
+directly in a `<popup>`, directly in a `<section>`, and in a `<column>` or
+`<flex>`. Never inside an accordion or list `<item>`, a text element, or another
+element's markup.
+
+```xml
+<section>
+  <row cols="1">
+    <column>
+      <headline>Latest posts</headline>
+      <unsupported id="6Z-V9d-146" type="BlogPostsCollection/V1"/>
+    </column>
+  </row>
+</section>
+```
+
+| Attribute | Meaning |
+|---|---|
+| `id` | The element's node id on this page. Required. |
+| `type` | The editor's element type. Optional on write; when sent it must match. |
+
+On write the stored element goes back exactly as it was (settings, children,
+node ids), where the placeholder sits. On a page last saved by an older version
+of the editor, it goes back as the editor itself would open it (with the
+editor's own updates for that version), so it looks the same afterwards (a
+`<popup>` sent back unchanged is still kept exactly as stored):
+
+- **Keep it:** send the placeholder back unchanged.
+- **Move it:** put the placeholder in another place of the same kind it was
+  read from: one read in a column or flex goes in a column or flex, one read
+  directly in a section goes directly in a section, one read at the top level
+  or directly in a `<popup>` stays at the top level or directly in a `<popup>`.
+  Anywhere else is a 400, including inside an element that does not build
+  child elements (an `<item>`, a `<headline>`): a placeholder is always kept or
+  refused, never skipped.
+- **Delete it:** leave the placeholder out, as with any element.
+- It takes no other attributes, no text and no children.
+- 400 if this page holds no element with that `id` (a placeholder copied from
+  another page, or a stale read after the element was deleted in the editor),
+  if the same placeholder appears twice or inside another placeholder's
+  element, or if `type` differs from the stored element. Nothing is saved.
+- Also 400 if other markup in the same write removes a kept element again (a
+  second `<popup>` tag empties the first popup, for example). Nothing is saved.
+- On a new page there is nothing to keep, so any placeholder is a 400.
+
+A button can target a kept element by its own `id` (`scroll-target`,
+`show-targets`), as with any element. A kept element that targets an element
+your markup rebuilds still points at the old node id, because every element a
+markup write builds gets a new node id.
 
 ### Page-level CSS, head and footer code (not PML)
 

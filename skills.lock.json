@@ -4,8 +4,8 @@
     {
       "name": "clickfunnels-blogs",
       "url": "https://accounts.myclickfunnels.com/.well-known/blogs/skill.md",
-      "digest": "sha256:89e6d4122aaa61cf81b345d20ab0d554ab46a4a7d5d0046652048aec0fff52d3",
-      "sha256": "535875eab1dc288fc951549230cb5929a1fd13eaadf4c3044086a1f1e129a23d"
+      "digest": "sha256:0051e318d417abe2ff8d6581dbb6b16a7e4b2cf432098f5a0cb33e221b411dca",
+      "sha256": "f8961dec2b2b6c97f8fd0ed6438b74b7cc017ee30665bffa5196438aa04b618f"
     },
     {
       "name": "clickfunnels-contacts",
@@ -16,8 +16,8 @@
     {
       "name": "clickfunnels-courses",
       "url": "https://accounts.myclickfunnels.com/.well-known/courses/skill.md",
-      "digest": "sha256:85db492a154c775d34070ad63ef9f29837fbb5cbf2e32ffa45298e4972ce77f2",
-      "sha256": "e904c828537a316bea9bfc3dea2b262956bbd4f34970429bc3c4858c314b73ff"
+      "digest": "sha256:409bea9fe5d5ba5e42649156ad254b90f49ed3646e4f59757e546f6492cc9a37",
+      "sha256": "2b32c5c0987963b55345252d0ab2dd4ac80152f3f65336b4952132f9b75fab7d"
     },
     {
       "name": "clickfunnels-emails",
@@ -40,8 +40,8 @@
     {
       "name": "clickfunnels-funnels",
       "url": "https://accounts.myclickfunnels.com/.well-known/funnels/skill.md",
-      "digest": "sha256:a4f014aa685cf3912139c4c88ea98ea722bfe83fbd1c336ea7989466cb28cb13",
-      "sha256": "ce99cf9cb18a1cc59d10814ed59cacb2a8d8f03d6d24424a94034291bbb47ee9"
+      "digest": "sha256:90a05a9d862e41623fa0f4f6ff78b1174b1f376393e76780266f29936ebfa7b1",
+      "sha256": "6f7ff708331d357beb2d37041fd4c83b8e1e751d1c94c701ac609d9d72bae3be"
     },
     {
       "name": "clickfunnels-import-external-blog-post",
@@ -70,14 +70,14 @@
     {
       "name": "clickfunnels-page-markup",
       "url": "https://accounts.myclickfunnels.com/.well-known/page-markup/skill.md",
-      "digest": "sha256:40e914ff1f7acad1496d945a4a791c319adcbb78cc37f67e84a5fc7bef453aa2",
-      "sha256": "d404a62b4257b32de950aa489eef8deeed4edcba49c13acae9a47892ebeb955c"
+      "digest": "sha256:b7c5a02054f37c9c5ad58335f91fea0638bcfda14b5443e80f11a923419d2c4f",
+      "sha256": "aaa6dc796257f18dc0ca9c162673a1d742caf343e97504b3d232cbe61dced939"
     },
     {
       "name": "clickfunnels-pages",
       "url": "https://accounts.myclickfunnels.com/.well-known/pages/skill.md",
-      "digest": "sha256:440b4b12097de4a4e9e7b47f292b5d77bce983aa0b994cc632932e73ad8a1781",
-      "sha256": "7ae1bfb39966727d409323397b018cf37c47e49ff596761b91bbea32c7f21a44"
+      "digest": "sha256:6a29f29f32beb0a70c7f7d378d6dc3bcf2767572b6496a0dc0a3bdc7b702f574",
+      "sha256": "43d28718f9832fb0110058e14bb0c513d40c8434cddcd07ccf895c680408afa7"
     },
     {
       "name": "clickfunnels-products",
@@ -88,20 +88,20 @@
     {
       "name": "clickfunnels-refine-filters",
       "url": "https://accounts.myclickfunnels.com/.well-known/refine-filters/skill.md",
-      "digest": "sha256:a84a165c69e0654955705216b91030907b430849917f1d1f596549ea3be2a9d6",
-      "sha256": "fb0afad0ca656dbac7e70b3c292d1a84832dc933a276b2bafb0e271db3a010e9"
+      "digest": "sha256:58b769bdbd8a43e118b83e0d76f3db27f2bb032194d82c568f6f607f842580a4",
+      "sha256": "1ea44a4088a970f1f5143725c28cc3c7d34d0d0ff7c94880bd9273a21251018a"
     },
     {
       "name": "clickfunnels-sdk-checkout",
       "url": "https://accounts.myclickfunnels.com/.well-known/sdk/add-checkout/skill.md",
-      "digest": "sha256:8af28595356779a2a96e7b09e34b38516ad9051ad95327a62bcd3d3f11785f9e",
-      "sha256": "07734d4937ff6daf21dd5ab0a04fcc800739ef7d2ce4c9ded3051ffe1f7b84e2"
+      "digest": "sha256:05c88257d6c3b2afa42b29fc04ba27106c8212dda00accbbd06e4ad210704038",
+      "sha256": "e6d804400056e5c05e9896b0002c7933b9bac519e9f422c499a71f615363594c"
     },
     {
       "name": "clickfunnels-sdk-external-page",
       "url": "https://accounts.myclickfunnels.com/.well-known/sdk/create-external-page/skill.md",
-      "digest": "sha256:910a8385576dedb572a49744114f03f0d6263df864d5a08260daee314b1ced11",
-      "sha256": "33aab926ee6118133c822cbaa445add421e247f84bd88c9072116cff00ab4e68"
+      "digest": "sha256:3ecdb06d209c3416ab4236965ff4cbebefeaa231ba35986d296011f5e4c7e924",
+      "sha256": "24755c592c86a8262bd889cc6af63782b48a91261aa1abf079de4f93488072c9"
     },
     {
       "name": "clickfunnels-sdk-migrate-external-page-domain",
@@ -112,8 +112,8 @@
     {
       "name": "clickfunnels-stats",
       "url": "https://accounts.myclickfunnels.com/.well-known/stats/skill.md",
-      "digest": "sha256:ac4adc932802097636b8343feffa771f33e5d57a5d07fddd58a4f9a2fdad80d5",
-      "sha256": "64a7a791072fbc6e68de4b5aae6482b4bdb73026de486f3523b429ffae5b5dbd"
+      "digest": "sha256:6e6012513af466a87a69596342f7d740a4b9fc239c33756d0506be1e08edb656",
+      "sha256": "7df2aaeeb67d1b53e1af64269e4d041b5bf3ed1c55450489e17e33f99d261b58"
     },
     {
       "name": "clickfunnels-subscription-changes",
@@ -124,8 +124,8 @@
     {
       "name": "clickfunnels-workflows",
       "url": "https://accounts.myclickfunnels.com/.well-known/workflows/skill.md",
-      "digest": "sha256:a730c41dbdfb758bc1850f1c9f39efd0a4de9505d22b9d4957a5169b79d3ebc3",
-      "sha256": "e2b605fded3f1972ae19f082ae83d6fd6939accb1f55f892fdb43f8e8ea445f3"
+      "digest": "sha256:a4b761929128c001bedbea3c237fec047620a01141f42482a70ed9175f81b05d",
+      "sha256": "83987c09f00381bc50fdceaa155d724e758d75f6a9fe6056bf738b85db5782a8"
     }
   ]
 }
