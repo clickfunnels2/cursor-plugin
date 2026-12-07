@@ -3,7 +3,9 @@ name: clickfunnels-forms
 description: >
   Read complete ClickFunnels survey responses and current questions, map them to Form
   fields and choices, correct stored answers, and receive each completed response by webhook.
-  Use when exporting survey answers or configuring an integration's field mappings.
+  Read and change the values of custom workspace attributes (the {{workspace.<key>}} merge values).
+  Use when exporting survey answers, configuring an integration's field mappings, or updating
+  a workspace attribute value on a schedule.
 version: "1.0"
 author: ClickFunnels
 tools:
@@ -27,6 +29,7 @@ supported labels, choice labels and stored-answer corrections.
 - Configure field mappings before the first survey submission.
 - Correct a saved answer or rename a supported label through the existing Form API.
 - Receive each completed response by webhook.
+- Read or change a custom workspace attribute value, such as a weekly event date shown in pages and emails.
 
 ## Authentication
 
@@ -39,6 +42,8 @@ For MCP, call `describe_category` with `forms`. The `survey_workflow` and
 `survey_workflow_run` resources expose only `list` and `fetch`. List runs with the survey
 ID as `parent_id`. Form edits use the existing `form_field_set`, `form_field`,
 `form_field_option`, and `form_answer` resources discovered in the same category.
+Custom workspace attribute values use the `workspace_attribute_value` resource (`list`,
+`fetch`, `update`, with the attribute's field ID as `id`).
 
 ## Endpoint reference
 
@@ -54,6 +59,9 @@ ID as `parent_id`. Form edits use the existing `form_field_set`, `form_field`,
 | Rename a choice label | PATCH | `/api/v2/forms/fields/options/:id` |
 | Correct a saved answer | PATCH | `/api/v2/forms/submissions/answers/:id` |
 | Manage outgoing subscriptions | POST | `/api/v2/workspaces/:workspace_id/webhooks/outgoing/endpoints` |
+| List workspace attribute values | GET | `/api/v2/workspaces/:workspace_id/attribute_values` |
+| Read one workspace attribute value | GET | `/api/v2/workspaces/:workspace_id/attribute_values/:id` |
+| Set or clear a workspace attribute value | PATCH | `/api/v2/workspaces/:workspace_id/attribute_values/:id` |
 
 GETs have no request body. Numeric IDs and public IDs work in paths. Lists are bare arrays;
 follow Link / Pagination-Next with `after` until no next page remains. `per_page` defaults
@@ -158,6 +166,47 @@ a respondent. A new generic Form submission is not automatically linked
 to a survey run. These structured submissions are distinct from page-submission logs.
 Deleting fields, choices or submissions can remove stored answer data or selections.
 
+## Workspace attribute values
+
+Custom workspace attributes (Account > Forms > Fields, "Custom Workspace Attributes") are
+values a team shows in pages and emails with `{{workspace.<key>}}`, such as the date of a
+weekly live event. The attribute itself (label, key, type and options) is a Form field on
+the workspace's custom attributes form; manage it with the Form field endpoints above. The
+value lives at `attribute_values`, keyed by that field's ID. Both need the permission to
+edit the workspace's custom attributes, and `forms:write` to change a value.
+
+```http
+GET /api/v2/workspaces/3/attribute_values
+Authorization: Bearer YOUR_TOKEN
+```
+
+The list has one row per attribute, including attributes with no value yet. Each row has
+the field's `id`, `key`, `label`, `field_type`, `allow_multiple`, `value` (what the merge
+tag renders; several options are joined with ", "), the raw `entry`, `fields_option_id`,
+`fields_option_ids`, `selected_options` with labels, and `updated_at` (null until set). A
+workspace with no custom attributes returns an empty list.
+
+```http
+PATCH /api/v2/workspaces/3/attribute_values/331
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+```
+
+```json
+{"workspaces_attribute_value":{"entry":"Thursday, Dec 4 at 2pm ET"}}
+```
+
+Send the one key that fits the field: `entry` for a text field, `fields_option_id` for a
+select field, `fields_option_ids` for a select field that allows multiple options. Option
+IDs come from the field's `selected_options` or its Form field options. A blank value
+(`""`, `null` or `[]`) clears it. The wrong key for the field, or an option ID that is not
+one of the field's own options, is a 422 and changes nothing. A text value keeps only the
+basic formatting tags `b`, `strong`, `i`, `em`, `u` and `br`, without attributes; any other
+HTML tag is removed before it is stored, keeping its text. Over 5,000 characters is a 422.
+A field ID from a contact or product form, or from another workspace, is a 404. There is no delete: clear the value
+instead. Nothing has to be republished: the next email sent uses the new value, and
+published pages show it moments after the save, once their cached copy is cleared.
+
 ## Completion webhook
 
 Discover exact subscription keys at `GET /api/v2/webhooks/outgoing/event_types`.
@@ -193,3 +242,4 @@ contains complete curl examples, response payloads and relationship/sequence dia
 | 403 | Missing Forms access or workspace grant | Follow the response hint and request the narrow permission/grant. |
 | 404 | Missing or inaccessible survey or run | Use the returned survey/run IDs from the granted workspace. |
 | 422 | Invalid status | Use one of active, paused, completed or canceled. |
+| 422 | Wrong key or option for a workspace attribute | Send the key that fits the field's type, with the field's own option IDs. |
