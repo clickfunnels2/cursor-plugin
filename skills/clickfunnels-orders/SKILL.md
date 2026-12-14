@@ -73,6 +73,12 @@ Authorization: Bearer YOUR_TOKEN
 
 `:id` accepts either the integer database id or the obfuscated `public_id` string.
 
+## List invoices for one order using MCP
+
+Call `list` with `resource: "invoices_for_order"`, the selected `workspace_id`, and the order's
+`public_id` as `parent_id`. The connection needs Store read access. When the result includes
+`next_after`, pass it as `after` on the next call.
+
 ## Move a subscription's dates (extend a trial, shift a billing date)
 
 `PATCH /api/v2/orders/:id` accepts `trial_end_at` on a Payments AI or Stripe subscription, and

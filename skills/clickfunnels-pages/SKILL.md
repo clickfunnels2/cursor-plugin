@@ -205,6 +205,13 @@ GET /api/v2/pages/:page_id?expand[]=markup&markup_placeholders=true
 Authorization: Bearer <access_token>
 ```
 
+## Edit selected page elements with MCP
+
+1. Call `read_action` with `resource: "page"`, `action: "list_elements"`, the workspace ID, and the page ID. Read `data.items` for element IDs, types, `editable_attributes`, and `page_updated_at`. If `data.next_after` is present, pass it as `params.after` to continue with the same filters.
+2. In workspaces with page restore enabled, call `take_action` with `resource: "page"` and `action: "update_elements"` using the same workspace and page IDs. In `params`, pass `if_unmodified_since` using the timestamp from the list, and `operations` with an `element_id` and `set` for each edit. A successful batch saves directly to the live page. A button destination change can replace the existing click action.
+3. If the update returns 409, list the elements again and review the current page before retrying.
+4. To undo a content change, call the page's `versions` read action. Find the version saved for that write, then call `restore_version` with its ID in `params.version_id`.
+
 ## Change one element
 
 To fix alt text, a link, a button's label or a heading on an existing page,
@@ -391,6 +398,14 @@ On success: **200 OK** with the updated page resource. Pass `?expand[]=markup`
 to also receive the round-tripped PML in the response.
 
 ### Create a new page with markup
+
+Generate and save a random `Idempotency-Key` (such as a UUID) for each intended
+native page. If the response is lost, retry the same create attributes with the
+same key as the same caller in the same workspace. You get the current page with
+`Idempotent-Replayed: true`, including its funnel link when still attached. A replay's
+`design_review`, when available, reports findings on the current saved page
+without applying fixes again. Use the funnel structure to check the saved step
+before adding another page.
 
 ```
 POST /api/v2/workspaces/:workspace_id/pages

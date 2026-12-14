@@ -19,7 +19,7 @@ references:
   - path: https://accounts.myclickfunnels.com/.well-known/funnels/skill.md
     description: The page-centric sibling - split tests / conditional splits inside a funnel's workflow.
   - path: https://accounts.myclickfunnels.com/.well-known/emails/skill.md
-    description: Companion - email templates, broadcasts, and sending addresses; a send_email_step can reference a template_id or carry an inline html_body.
+    description: Companion - email templates, broadcasts, and sending addresses; a send_email_step can reference a template_id or carry an inline html_body or markdown_body.
 ---
 
 # ClickFunnels Workflows Skill
@@ -165,7 +165,7 @@ has the request body.
 **Send-email template ownership**: if step creation sends `template_id` A, ClickFunnels
 copies it and the response's `step_type_settings.send_email_step.template_id` is clone B.
 Later edits to A do not affect the step. `template_id` is create-only - including it in a
-step `PATCH` returns `422`; update the step's email with `html_body`/`text_body`, or create
+step `PATCH` returns `422`; update the step's email with `html_body`/`text_body`/`markdown_body`, or create
 a new step to use another template.
 
 **Placement** (optional): omit -> append to the end of the trunk; `position: <n>` -> insert at a
@@ -189,7 +189,7 @@ Content-Type: application/json
 
 | `step_type` key | What it does | Key settings (enums / notes) |
 |---|---|---|
-| `send_email_step` | Send a marketing email | `template_id`, or an inline `html_body`/`text_body` that mints a template (`template_id` wins when both are given - see the [Emails skill](https://accounts.myclickfunnels.com/.well-known/emails/skill.md)); plus `subject`, `preheadline`, `from_address_id`, `reply_to_address_id`. A subject-only step is accepted but `notSetup` and won't send. |
+| `send_email_step` | Send a marketing email | `template_id`, or an inline `html_body`/`text_body`/`markdown_body` that mints a template (`template_id` wins when both are given - see the [Emails skill](https://accounts.myclickfunnels.com/.well-known/emails/skill.md)); plus `subject`, `preheadline`, `from_address_id`, `reply_to_address_id`. A subject-only step is accepted but `notSetup` and won't send. |
 | `send_asset_step` | Email a downloadable asset | `asset_id` |
 | `send_chat_message_step` | Send a chat message | `inbox_key`, `message`, `subject`, `start_new_conversation` |
 | `contact_tag_step` | Add/remove tags | `action` in `"Add Tags"`/`"Remove Tags"`, `contacts_tag_ids` (array) |

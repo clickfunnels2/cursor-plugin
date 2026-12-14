@@ -367,7 +367,9 @@ The response is the updated lesson. To schedule it instead, send a future time:
 `POST /api/v2/courses/sections/:id/publish`. The section and each draft or
 scheduled lesson receive the requested publish timestamp. This direct form does
 not grant or notify existing enrollees; use a section publish action when you need
-those options. The root section cannot be published directly.
+those options. The root section cannot be published directly. Publishing now
+(without `published_at`) cancels any section publish action still scheduled for
+that section.
 
 ```http
 POST /api/v2/courses/sections/490404/publish

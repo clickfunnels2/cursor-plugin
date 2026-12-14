@@ -55,6 +55,10 @@ properties of that subset make writing `markup` to an existing page dangerous:
   no trace, a page built entirely from elements PML cannot express reads back as
   an empty string. `""` is therefore not evidence that the page is blank, and it
   is not a reason to skip the approval below.
+- **Blank markup is refused, not saved.** A `PATCH` whose `markup` is `""` or
+  only whitespace returns `422` (`markup can't be blank.`) and leaves the page
+  as it was. It never clears a page. Omit `markup` or send `null` to change
+  other fields only.
 - **A failed read looks like content.** If the read comes back as
   `<!-- markup unavailable: page tree could not be serialized -->`, the
   serializer could not handle the page at all. Treat the page as unreadable and

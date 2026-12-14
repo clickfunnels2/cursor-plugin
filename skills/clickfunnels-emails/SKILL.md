@@ -2,7 +2,7 @@
 name: clickfunnels-emails
 description: >
   Author and manage marketing email programmatically - email templates (create,
-  update, delete, with html_body/text_body), one-off broadcasts, and the
+  update, delete, with markdown_body or html_body/text_body), one-off broadcasts, and the
   sending domains and addresses they go out from. Use this skill when you need
   to create an email template via the API, send a broadcast, choose an address
   whose usable_as_sender flag is true, or attach an inline HTML email body to a
@@ -26,12 +26,12 @@ A discovery hub for the email-content API: reusable **templates** (the HTML/text
 body an email pulls from), **broadcasts** (a one-off send to an audience), and the
 **addresses** an email is sent from. Templates created through the API are usable
 for sending and previews, but are hidden from the visual template pickers and
-cannot be edited in the visual editor - they are managed entirely
+use the simple source editor when authored in Markdown - they are managed entirely
 through the API.
 
 ## When to use this skill
 
-- Create, update, or delete an email **template** from raw HTML/text.
+- Create, update, or delete an email **template** from Markdown or raw HTML/text.
 - Provision and verify a custom email-sending **domain**.
 - List a workspace's sending **addresses** and pick one whose `usable_as_sender` is true.
 - Configure the workspace's business mailing address for marketing email.
@@ -202,12 +202,73 @@ Content-Type: application/json
 
 Notes:
 
-- `created_via_api` is `true` for templates made through this API. They are hidden
-  from the visual template pickers and cannot be opened in the visual editor.
+- `created_via_api` is `true` for templates made through this API. HTML ones are
+  hidden from the visual template pickers because the visual editor cannot open them.
+  Markdown ones open in the simple source editor and are listed under Recently used
+  Emails.
 - `subject` may be blank.
 - `from_address_id` must belong to the same workspace, or you get a `422`. Use an
   address whose `usable_as_sender` is true (see Addresses below).
 - `template_type` is always `email`; passing any other value returns `422`.
+
+### Choose HTML or Markdown with the user
+
+Before writing a new email, ask the user which format they want, unless they already
+said. Explain the difference in a sentence or two:
+
+- **Markdown** (`markdown_body`): clean, readable defaults (a white centered column,
+  readable type, blue underlined links). The user can open it in ClickFunnels and
+  correct the copy themselves in a simple text editor. Best for plain marketing and
+  update emails.
+- **HTML** (`html_body`): full control over layout and design. It cannot be edited in
+  the ClickFunnels editor, so later changes go through you (the agent) again.
+
+If the user has no preference, suggest Markdown for copy-led emails and HTML when they
+need a custom design.
+
+Markdown is not yet available in every workspace. Where it is not, a `markdown_body`
+string returns `422` with `markdown_body is not available for this workspace.`: write
+the email with `html_body` instead, and do not offer Markdown there again.
+
+### Author a Markdown email
+
+Send `markdown_body` instead of `html_body` to author the whole email in Markdown.
+The source is preserved, and saving generates responsive HTML with readable defaults
+and a plain-text alternative. Retrieve each representation with
+`expand[]=markdown_body`, `expand[]=html_body`, or `expand[]=text_body`.
+
+Use the same field on a broadcast or inside
+`workflows_step.step_type_settings.send_email_step`. To reuse an existing email,
+send its `template_id` instead: broadcasts reference that template and workflow
+creation copies it into a step-owned template. Sending `template_id` together with a
+`markdown_body` string returns `422`. Read the body from the returned template ID.
+
+Only an email created through the API can become Markdown. A template, broadcast or
+workflow step email designed in ClickFunnels has a visual design, so a `markdown_body`
+string on it returns `422`: create a new template, broadcast or step with
+`markdown_body` instead.
+
+Omitting `markdown_body` preserves it. An empty string is an empty Markdown email
+and still opens in the simple source editor. To switch back to HTML, send
+`markdown_body: null` together with the replacement `html_body`. A Markdown string
+and custom HTML in one write return `422`. Invalid Liquid or a non-string,
+non-null Markdown value also returns `422` without replacing saved content.
+
+Each Markdown write regenerates the plain-text alternative unless you also send
+an explicit `text_body` string. Supply that override again with later Markdown
+edits; a metadata-only update preserves it. Headings, paragraphs, emphasis, lists,
+links, blockquotes, code and public-URL images are supported. Raw HTML typed in the
+Markdown is displayed as text and unsafe link/image schemes are excluded. Liquid is
+inserted as written, as in HTML emails, so Liquid can still output HTML (including
+links the scheme filter never sees): do not pass untrusted text through Liquid. Inside a
+link or image URL, use plain output tags such as `{{contact.url}}`: tags like
+`{% if %}` and quotes inside Liquid strings there return `422`. `markdown_body` is
+limited to 65,535 bytes. No image is fetched while saving.
+
+Markdown emails use the simple source editor from existing broadcast, workflow and
+direct email editing links. Save there to update the preview and published content.
+The source editor supports API-created Markdown emails, and they are listed under
+Recently used Emails. Authoring does not send an email.
 
 ### Update a template
 

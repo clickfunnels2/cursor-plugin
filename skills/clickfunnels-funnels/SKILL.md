@@ -456,6 +456,23 @@ MCP `destroy` of `funnel_conditional_split_step` does not follow that default.
 Pass `params.branch` of `matched` or `unmatched` (the side to remove). Omitting
 `branch`, or passing `both`, is rejected, so a delete never removes both branches.
 
+## Retry a funnel or native page create
+
+Generate and save a random `Idempotency-Key` (such as a UUID) for the funnel and
+for each intended native page. If a response is lost, resend the original
+create attributes with the same key as the same caller in the same workspace.
+A replay returns the current record with `201` and `Idempotent-Replayed: true`.
+Using the same key with changed create attributes returns `409`.
+
+Before resuming a partial build, fetch the funnel structure to see its saved
+steps and branches. Match completed steps by page ID or their intended step
+path and create the missing steps. Confirm ambiguous matches before writing.
+If a replay returns `404`, check whether the original record was deleted or
+your new connection lost access before making another create request.
+
+In MCP, pass the key as `idempotency_key` to `create` for `funnel` or `page`.
+A replay includes `idempotent_replayed: true`.
+
 ## Funnel structure
 
 ```http
